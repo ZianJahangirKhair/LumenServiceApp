@@ -20,11 +20,6 @@ $router->get('/users/{userId}', 'UsersController@getUserById');
 
 $router->get('/posts/published', 'PostsController@getPublishedPosts');
 
-
-$router->get('/post/{id}', 'PostsController@show');
-$router->put('/post/{id}', 'PostsController@update');
-$router->delete('/post/{id}', 'PostsController@destroy');
-
 $router->get('/posts/{postId}/comments', 'PostsController@comments');
 $router->post('/posts/{postId}/comments', 'PostsController@commentStore');
 $router->delete('/posts/{postId}/comments/{commentId}', 'PostsController@commentDestroy');
@@ -55,3 +50,7 @@ $router->group(['middleware' => ['auth']], function () use ($router) {
     $router->put('/post/{id}', 'PostsController@update');
     $router->delete('/post/{id}', 'PostsController@destroy');
 });
+
+$router->get('/public/posts', 'Public\PostsController@index');
+$router->get('/public/post/{id}', 'Public\PostsController@show');
+$router->post('/public/posts', 'Public\PostsController@create');
