@@ -291,9 +291,13 @@ class PostsController extends Controller
             return response()->json(["message" => "Post not found"], 404);
         }
 
+        $comments = $post->comments()->with(['user' => function ($query) {
+            $query->select('id', 'name');
+        }])->orderBy('id', 'DESC')->get();
+
         return response()->json([
             'message' => 'comments',
-            'results' => $post->comments()->orderBy('id', 'DESC')->get()
+            'results' => $comments
         ], 200);
     }
 
@@ -306,11 +310,14 @@ class PostsController extends Controller
         }
 
         $this->validate($request, [
-            'author_name'  => 'required|max:100',
             'comment_body' => 'required',
         ]);
 
-        $comment = $post->comments()->create($request->only('author_name', 'comment_body'));
+        $comment = $post->comments()->create([
+            'user_id'      => Auth::user()->id,
+            'author_name'  => Auth::user()->name,
+            'comment_body' => $request->input('comment_body'),
+        ]);
 
         return response()->json($comment, 201);
     }
