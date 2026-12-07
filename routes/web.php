@@ -42,7 +42,14 @@ $router->group(['middleware' => ['auth']], function () use ($router) {
     $router->get('/post/{id}', 'PostsController@show');
     $router->put('/post/{id}', 'PostsController@update');
     $router->delete('/post/{id}', 'PostsController@destroy');
+    $router->post('/profiles', 'ProfilesController@store');
 });
+
+// profile routing
+$router->get('/profile/{userId}', 'ProfilesController@show');
+$router->get('/profile/image/{imageName}', 'ProfilesController@image');
+// post image routing
+$router->get('/post/image/{imageName}', 'PostsController@image');
 
 $router->get('/public/posts', 'PublicController\PostsController@index');
 $router->get('/public/post/{id}', 'PublicController\PostsController@show');
@@ -51,7 +58,5 @@ $router->post('/public/posts', 'Public\PostsController@create');
 $router->get('/posts/{postId}/comments', 'PostsController@comments');
 $router->group(['middleware' => ['auth']], function () use ($router) {
     $router->post('/posts/{postId}/comments', 'PostsController@commentStore');
-
-    $router->get('/profile', 'ProfilesController@show');
-    $router->post('/profile', 'ProfilesController@store');
 });
+

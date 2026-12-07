@@ -124,7 +124,18 @@ class PostsController extends Controller
             return response()->json($validator->errors(), 400);
         }
 
-        $post = Post::create($input);
+        $post = Post::create($request->except('image'));
+
+        if ($request->hasFile('image')) {
+            $title = str_replace(' ', '_', $request->input('title'));
+
+            $imagName = $post->id . '_' . $title;
+            $request->file('image')->move(storage_path('uploads/image_post'), $imagName);
+
+            $post->image = $imagName;
+            $post->save();
+        }
+
         return response()->json($post,200);
     }
 
@@ -336,5 +347,24 @@ class PostsController extends Controller
             'message'    => 'deleted successfully',
             'comment_id' => $commentId
         ], 200);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  string  $imageName
+     * @return \Illuminate\Http\Response
+     */
+    public function image($imageName)
+    {
+        $imagePath = storage_path('uploads/image_post') . '/' . $imageName;
+        if (file_exists($imagePath)) {
+            $file = file_get_contents($imagePath);
+            return response($file, 200)->header('Content-Type', 'image/jpeg');
+        }
+
+        return response()->json(array(
+            "message" => "Image not found"
+        ), 401);
     }
 }

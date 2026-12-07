@@ -13,9 +13,13 @@ return new class extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('user_id')->unique();
-            $table->string('phone', 20);
-            $table->text('address');
+
+            $table->integer('user_id')->index('user_id_foreign');
+            $table->string('first_name', 100);
+            $table->string('last_name', 100);
+            $table->text('summary');
+            $table->string('image', 100)->nullable();
+
             $table->timestamps();
         });
     }
@@ -23,7 +27,7 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('profiles');
     }
