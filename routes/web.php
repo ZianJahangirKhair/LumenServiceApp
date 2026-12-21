@@ -48,7 +48,6 @@ $router->group(['middleware' => ['auth']], function () use ($router) {
 // profile routing
 $router->get('/profile/{userId}', 'ProfilesController@show');
 $router->get('/profile/image/{imageName}', 'ProfilesController@image');
-// post image routing
 $router->get('/post/image/{imageName}', 'PostsController@image');
 
 $router->get('/public/posts', 'PublicController\PostsController@index');

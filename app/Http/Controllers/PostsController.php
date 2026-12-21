@@ -42,6 +42,10 @@ class PostsController extends Controller
             "data" => $posts["data"],
         ];
 
+        if ($this->getAccept($request) === 'application/xml') {
+            return $this->respond('application/xml', $posts["data"], 200, 'posts', 'post');
+        }
+
         return response()->json($response, 200);
     }
 
@@ -109,8 +113,13 @@ class PostsController extends Controller
                 'message' => 'You are unauthorized'
             ], 403);
         }
-        // authorization end
+
         $input = $request->all();
+
+        if (stripos((string) $request->header('Content-Type'), 'application/xml') === 0) {
+            $input = json_decode(json_encode(simplexml_load_string($request->getContent())), true);
+        }
+
         $validationRules = [
             'title' => 'required|min:5',
             'content' => 'required|min:10',
@@ -124,16 +133,11 @@ class PostsController extends Controller
             return response()->json($validator->errors(), 400);
         }
 
-        $post = Post::create($request->except('image'));
+        $post = Post::create($input);
 
-        if ($request->hasFile('image')) {
-            $title = str_replace(' ', '_', $request->input('title'));
-
-            $imagName = $post->id . '_' . $title;
-            $request->file('image')->move(storage_path('uploads/image_post'), $imagName);
-
-            $post->image = $imagName;
-            $post->save();
+        // jika client meminta xml (Accept: application/xml)
+        if ($this->getAccept($request) === 'application/xml') {
+            return $this->respond('application/xml', $post, 200, 'post');
         }
 
         return response()->json($post,200);
